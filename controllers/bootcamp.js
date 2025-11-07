@@ -1,62 +1,74 @@
 const expressAsyncHandler = require("express-async-handler");
+
+const Bootcamp = require("../models/Bootcamp");
+const createHttpError = require("http-errors");
 const { StatusCodes } = require("http-status-codes");
 
-/**
- * @desc Get All Bootcamps
- * @route GET /api/v1/bootcamps
- * @access Public
- */
 const getAllBootcamps = expressAsyncHandler(async (req, res) => {
+  const data = await Bootcamp.find();
+  // ! kiểm tra điều kiện
+  if (data.length === 0) {
+    throw createHttpError.BadRequest(`Không có dữ liệu Bootcamps nào`);
+  }
   res.status(StatusCodes.OK).json({
     success: true,
-    message: `Get all bootcamps`,
+    message: `Lấy toàn bộ dữ liệu thành công !`,
+    data,
   });
 });
 
-/**
- * @desc Get Bootcamp By Id
- * @route GET /api/v1/bootcamps/:id
- * @access Public
- */
 const getBootcampById = expressAsyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const data = await Bootcamp.findById(id);
+  // ! kiểm tra điều kiện
+  if (!data) {
+    throw createHttpError.NotFound(`Không tìm thấy dữ liệu với id là ${id}`);
+  }
   res.status(StatusCodes.OK).json({
     success: true,
-    message: `Get Bootcamp by id [${req.params.id}]`,
+    message: `Lấy dữ liệu thành công theo ID : [${id}] !`,
+    data,
   });
 });
 
-/**
- * @desc Create New Bootcamp
- * @route POST /api/v1/bootcamps/
- * @access Private
- */
 const createNewBootcamp = expressAsyncHandler(async (req, res) => {
+  const data = await Bootcamp.create(req.body);
+  // ! kiểm tra điều kiện
+  if (!data) {
+    throw createHttpError.BadRequest(`Tạo dữ liệu thất bại !`);
+  }
   res.status(StatusCodes.CREATED).json({
     success: true,
-    message: "Create new bootcamp",
+    message: `Tạo mới dữ liệu thành công !`,
+    data,
   });
 });
-/**
- * @desc Update Bootcamp By Id
- * @route PUT /api/v1/bootcamps/:id
- * @access Private
- */
 const updateBootcampById = expressAsyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const data = await Bootcamp.findByIdAndUpdate(id, req.body, {
+    new: true,
+    runValidators: true,
+  });
+  // ! kiểm tra điều kiện
+  if (!data) {
+    throw createHttpError.NotFound(`Không tìm thấy dữ liệu với id là ${id}`);
+  }
   res.status(StatusCodes.OK).json({
     success: true,
-    message: `Update bootcamp with id [${req.params.id}]`,
+    message: `Cập nhật dữ liệu thành công theo ID : [${id}] !`,
+    data,
   });
 });
-
-/**
- * @desc Delete Bootcamp By Id
- * @route DELETE /api/v1/bootcamps/:id
- * @access Private
- */
 const deleteBootcampById = expressAsyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const data = await Bootcamp.findByIdAndDelete(id);
+  // ! kiểm tra điều kiện
+  if (!data) {
+    throw createHttpError.NotFound(`Không tìm thấy dữ liệu với id là ${id}`);
+  }
   res.status(StatusCodes.OK).json({
     success: true,
-    message: `Delete bootcamp with id [${req.params.id}]`,
+    message: `Xoa dữ liệu theo id : [${id}] !`,
   });
 });
 module.exports = {
