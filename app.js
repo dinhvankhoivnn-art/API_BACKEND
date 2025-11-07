@@ -3,9 +3,12 @@ const morgan = require("morgan");
 const { notFound } = require("./middlewares/notFound");
 const { errorHandler } = require("./middlewares/errorHandler");
 const bootcamp = require("./routes/bootcamp");
+const { connectDB } = require("./db/connectDB");
 
 const app = express();
+// todo: khởi động DB
 require("dotenv").config({ path: ".env" });
+connectDB();
 const port = process.env.PORT || 5000;
 require("express-async-errors");
 // ! middleware
@@ -21,8 +24,12 @@ app.get("/", (req, res) => {
 app.use("/api/v1/bootcamps", bootcamp);
 app.use(notFound);
 app.use(errorHandler);
-app.listen(port, () =>
+const server = app.listen(port, () =>
   console.log(
     `Server đang chạy trên cổng ${port} , ở môi trường ${process.env.NODE_ENV}`
   )
 );
+process.on("unhandledRejection", (err, promise) => {
+  console.log(`Lỗi không được xử lý : ${err.message}`);
+  server.close(() => process.exit(1));
+});
