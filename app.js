@@ -1,3 +1,4 @@
+require("dotenv").config({ path: ".env" });
 const express = require("express");
 const morgan = require("morgan");
 const { notFound } = require("./middlewares/notFound");
@@ -5,13 +6,14 @@ const { errorHandler } = require("./middlewares/errorHandler");
 const bootcamp = require("./routes/bootcamp");
 const { connectDB } = require("./db/connectDB");
 
+require("express-async-errors");
 const app = express();
 // todo: khởi động DB
-require("dotenv").config({ path: ".env" });
 connectDB();
 const port = process.env.PORT || 5000;
-require("express-async-errors");
 // ! middleware
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 } else {
