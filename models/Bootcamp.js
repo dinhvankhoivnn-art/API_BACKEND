@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { default: slugify } = require("slugify");
 
 const BootcampSchema = new mongoose.Schema(
   {
@@ -100,6 +101,16 @@ const BootcampSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+// ! sử dụng Hook để tạo slugify
+BootcampSchema.pre("save", function (next) {
+  this.slug = slugify(this.name, {
+    lower: true,
+    locale: "vi",
+    strict: true,
+    trim: true,
+  });
+  next();
+});
 
 const Bootcamp = mongoose.model("Bootcamp", BootcampSchema);
 
