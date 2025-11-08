@@ -203,6 +203,53 @@ const getAllBootcampsForSelects = expressAsyncHandler(async (req, res) => {
     );
   }
 });
+/**
+ * @description Tìm kiếm dữ liệu
+ * @route /api/v1/bootcamps/pagination
+ * @access Public
+ */
+const getAllBootcampHasPagination = expressAsyncHandler(async (req, res) => {
+  try {
+    // ! pagination
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const countData = await Bootcamp.countDocuments();
+    const totalPage = Math.ceil(countData / limit);
+    const data = await Bootcamp.find().limit(limit).skip(skip);
+    if (data.length === 0) {
+      throw createHttpError.NotFound(
+        `Không tìm thấy dữ liệu !` + error.message
+      );
+    } else {
+      // ! pagination
+      const pagination = {
+        page,
+        limit,
+        totalPage,
+        countData,
+        hasPrev: page > 1,
+        hasNext: page < totalPage,
+      };
+      // ! kiểm tra điều kiện
+      if (page > 1) {
+        pagination.prev = page - 1;
+      } else if (page < totalPage) {
+        pagination.next = page + 1;
+      }
+      res.status(StatusCodes.OK).json({
+        success: true,
+        message: `Lấy dữ liệu theo tìm kiếm thành công  !`,
+        pagination,
+        data,
+      });
+    }
+  } catch (error) {
+    throw createHttpError.BadRequest(
+      `Lỗi lấy toàn bộ dữ liệu !` + error.message
+    );
+  }
+});
 module.exports = {
   getAllBootcamps,
   getBootcampById,
@@ -212,4 +259,5 @@ module.exports = {
   getBootcampsInRadius,
   filterBootcampQuery,
   getAllBootcampsForSelects,
+  getAllBootcampHasPagination,
 };
