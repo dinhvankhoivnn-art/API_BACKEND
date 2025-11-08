@@ -160,43 +160,12 @@ const filterBootcampQuery = expressAsyncHandler(async (req, res) => {
   }
 });
 
+/**
+ * @description Tìm kiếm dữ liệu
+ * @route /api/v1/bootcamps/full
+ * @access Public
+ */
 const getAllBootcampsForSelects = expressAsyncHandler(async (req, res) => {
-  /**
-   *   "location": {
-            "type": "Point",
-            "coordinates": [
-                103.0231695,
-                21.386596
-            ],
-            "formattedAddress": "Trường Tiểu học Hà Nội - Điện Biên Phủ, Sùng Phái Sinh, Tân Thanh, Điện Biên Phủ, Tỉnh Điện Biên, Việt Nam",
-            "street": "Điện Biên Phủ",
-            "city": "Điện Biên Phủ",
-            "state": "Việt Nam",
-            "zipcode": "vn",
-            "country": "Việt Nam"
-        },
-        "_id": "5d725a037b292f5f8ceff787",
-        "name": "Codemasters",
-        "description": "Is coding your passion? Codemasters will give you the skills and the tools to become the best developer possible. We specialize in full stack web development and data science",
-        "website": "https://codemasters.com",
-        "phone": "(333) 333-3333",
-        "email": "enroll@codemasters.com",
-        "address": "Điện Biên Phủ, Hà Nội",
-        "careers": [
-            "Web Development",
-            "Data Science",
-            "Business"
-        ],
-        "photo": "no-photo.jpg",
-        "housing": false,
-        "jobAssistance": false,
-        "jobGuarantee": false,
-        "acceptGi": false,
-        "createdAt": "2025-11-08T04:48:29.989Z",
-        "updatedAt": "2025-11-08T04:48:29.989Z",
-        "slug": "codemasters",
-        "__v": 0 => dissable loction
-   */
   try {
     const data = await Bootcamp.find()
       .limit(10)
