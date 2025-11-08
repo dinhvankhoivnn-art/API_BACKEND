@@ -7,9 +7,12 @@ const {
   getBootcampsInRadius,
   filterBootcampQuery,
   getAllBootcampsForSelects,
+  getAllBootcampHasPagination,
 } = require("../controllers/bootcamp");
 
 const router = require("express").Router();
+// !tìm kiếm và pagiantion
+router.route("/pagination").get(getAllBootcampHasPagination);
 // ! full
 router.route("/full").get(getAllBootcampsForSelects);
 // ! tìm kiếm
