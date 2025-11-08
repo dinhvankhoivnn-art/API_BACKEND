@@ -3,9 +3,15 @@ const expressAsyncHandler = require("express-async-handler");
 const Bootcamp = require("../models/Bootcamp");
 const createHttpError = require("http-errors");
 const { StatusCodes } = require("http-status-codes");
+const { geoOpenCage } = require("../utils/geoOpenCage");
 
+/**
+ * @route GET /api/v1/bootcamps
+ * @access Public
+ * @description Get all bootcamps
+ */
 const getAllBootcamps = expressAsyncHandler(async (req, res) => {
-  const data = await Bootcamp.find();
+  const data = await Bootcamp.find().sort(process.env.MONGO_SORT);
   // ! kiểm tra điều kiện
   if (data.length === 0) {
     throw createHttpError.BadRequest(`Không có dữ liệu Bootcamps nào`);
@@ -13,10 +19,16 @@ const getAllBootcamps = expressAsyncHandler(async (req, res) => {
   res.status(StatusCodes.OK).json({
     success: true,
     message: `Lấy toàn bộ dữ liệu thành công !`,
+    count: data.length,
     data,
   });
 });
 
+/**
+ * @route GET /api/v1/bootcamps/:id
+ * @access Public
+ * @description Get bootcamp by id
+ */
 const getBootcampById = expressAsyncHandler(async (req, res) => {
   const { id } = req.params;
   const data = await Bootcamp.findById(id);
@@ -31,6 +43,11 @@ const getBootcampById = expressAsyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * @route POST /api/v1/bootcamps
+ * @access Public
+ * @description Create new bootcamp
+ */
 const createNewBootcamp = expressAsyncHandler(async (req, res) => {
   const data = await Bootcamp.create(req.body);
   // ! kiểm tra điều kiện
@@ -43,6 +60,12 @@ const createNewBootcamp = expressAsyncHandler(async (req, res) => {
     data,
   });
 });
+
+/**
+ * @route PUT /api/v1/bootcamps/:id PUT /api/v1/bootcamps/:id
+ * @access Public
+ * @description Update bootcamp by id
+ */
 const updateBootcampById = expressAsyncHandler(async (req, res) => {
   const { id } = req.params;
   const data = await Bootcamp.findByIdAndUpdate(id, req.body, {
@@ -59,6 +82,12 @@ const updateBootcampById = expressAsyncHandler(async (req, res) => {
     data,
   });
 });
+
+/**
+ * @route DELETE /api/v1/bootcamps/:id
+ * @access Public
+ * @description Delete bootcamp by id
+ */
 const deleteBootcampById = expressAsyncHandler(async (req, res) => {
   const { id } = req.params;
   const data = await Bootcamp.findByIdAndDelete(id);
@@ -71,10 +100,72 @@ const deleteBootcampById = expressAsyncHandler(async (req, res) => {
     message: `Xoa dữ liệu theo id : [${id}] !`,
   });
 });
+
+/**
+ * @description Đo khoảng cách
+ * @route /api/v1/bootcamps/radius/:zipcode/:distance
+ * @access Public
+ */
+
+const getBootcampsInRadius = expressAsyncHandler(async (req, res) => {
+  const { zipcode, distance } = req.params;
+  // lấy lat , lng theo zip code
+  const loc = await geoOpenCage(zipcode);
+  console.log(loc);
+  const { lat, lng } = loc.geometry;
+  // ! tính toán đo khoảng cách
+  const radius = distance / 3963;
+  const data = await Bootcamp.find({
+    location: {
+      $geoWithin: { $centerSphere: [[lng, lat], radius] },
+    },
+  });
+  res.status(StatusCodes.OK).json({
+    success: true,
+    message: `Lấy dữ liệu thành công theo mã ZipCode !`,
+    data,
+    count: data.length,
+  });
+});
+/**
+ * @description Tìm kiếm dữ liệu
+ * @route /api/v1/bootcamps/query
+ * @access Public
+ */
+const filterBootcampQuery = expressAsyncHandler(async (req, res) => {
+  const { q, address } = req.query;
+  try {
+    const data = await Bootcamp.find({
+      $and: [
+        { name: { $regex: q, $options: "i" } },
+        { address: { $regex: address, $options: "i" } },
+      ],
+    });
+    if (data.length === 0) {
+      throw createHttpError.BadRequest(
+        `Không tìm thấy dữ liệu với name : ${q}`
+      );
+    } else {
+      res.status(StatusCodes.OK).json({
+        success: true,
+        message: `Lấy dữ liệu theo tìm kiếm thành công  !`,
+        data,
+      });
+    }
+  } catch (error) {
+    throw createHttpError.BadRequest(
+      `Lỗi khi tìm kiếm dữ liệu hoặc thiếu dữ liệu ở trường name  hoặc address` +
+        error.message
+    );
+  }
+});
+
 module.exports = {
   getAllBootcamps,
   getBootcampById,
   createNewBootcamp,
   updateBootcampById,
   deleteBootcampById,
+  getBootcampsInRadius,
+  filterBootcampQuery,
 };
