@@ -160,6 +160,80 @@ const filterBootcampQuery = expressAsyncHandler(async (req, res) => {
   }
 });
 
+const getAllBootcampsForSelects = expressAsyncHandler(async (req, res) => {
+  /**
+   *   "location": {
+            "type": "Point",
+            "coordinates": [
+                103.0231695,
+                21.386596
+            ],
+            "formattedAddress": "Trường Tiểu học Hà Nội - Điện Biên Phủ, Sùng Phái Sinh, Tân Thanh, Điện Biên Phủ, Tỉnh Điện Biên, Việt Nam",
+            "street": "Điện Biên Phủ",
+            "city": "Điện Biên Phủ",
+            "state": "Việt Nam",
+            "zipcode": "vn",
+            "country": "Việt Nam"
+        },
+        "_id": "5d725a037b292f5f8ceff787",
+        "name": "Codemasters",
+        "description": "Is coding your passion? Codemasters will give you the skills and the tools to become the best developer possible. We specialize in full stack web development and data science",
+        "website": "https://codemasters.com",
+        "phone": "(333) 333-3333",
+        "email": "enroll@codemasters.com",
+        "address": "Điện Biên Phủ, Hà Nội",
+        "careers": [
+            "Web Development",
+            "Data Science",
+            "Business"
+        ],
+        "photo": "no-photo.jpg",
+        "housing": false,
+        "jobAssistance": false,
+        "jobGuarantee": false,
+        "acceptGi": false,
+        "createdAt": "2025-11-08T04:48:29.989Z",
+        "updatedAt": "2025-11-08T04:48:29.989Z",
+        "slug": "codemasters",
+        "__v": 0 => dissable loction
+   */
+  try {
+    const data = await Bootcamp.find()
+      .limit(10)
+      .sort(process.env.MONGO_SORT)
+      .select({
+        slug: 1,
+        name: 1,
+        _id: 1,
+        description: 1,
+        website: 1,
+        phone: 1,
+        email: 1,
+        address: 1,
+        careers: 1,
+        housing: 1,
+        jobAssistance: 1,
+        jobGuarantee: 1,
+        acceptGi: 1,
+      })
+      .exec();
+    if (data.length === 0) {
+      throw createHttpError.BadRequest(
+        `Không tìm thấy dữ liệu` + error.message
+      );
+    } else {
+      res.status(StatusCodes.OK).json({
+        success: true,
+        message: `Lấy dữ liệu theo tìm kiếm thành công  !`,
+        data,
+      });
+    }
+  } catch (error) {
+    throw createHttpError.BadRequest(
+      `Lỗi lấy toàn bộ dữ liệu !` + error.message
+    );
+  }
+});
 module.exports = {
   getAllBootcamps,
   getBootcampById,
@@ -168,4 +242,5 @@ module.exports = {
   deleteBootcampById,
   getBootcampsInRadius,
   filterBootcampQuery,
+  getAllBootcampsForSelects,
 };
