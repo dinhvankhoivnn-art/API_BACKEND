@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
-const { default: slugify } = require("slugify");
+const slugify = require("slugify");
+const { geoOpenCage } = require("../utils/geoOpenCage"); // tên file đúng là geoOpenAge hay geoOpenCage? Check lại nha
 
 const BootcampSchema = new mongoose.Schema(
   {
@@ -14,25 +15,25 @@ const BootcampSchema = new mongoose.Schema(
     description: {
       type: String,
       required: [true, "Vui lòng nhập mô tả khóa học"],
-      maxlength: [500, "Mô tả khóa học không được quá 500 ký tự"],
+      maxlength: [500, "Mô tả không được quá 500 ký tự"],
       trim: true,
     },
     website: {
       type: String,
       match: [
         /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/,
-        "Vui lòng nhập đúng định dạng URL với HTTP hoặc HTTPS",
+        "Vui lòng nhập URL hợp lệ (có http/https)",
       ],
     },
     phone: {
       type: String,
-      maxlength: [20, "Số điện thoại không được quá 20 ký tự"],
+      maxlength: [20, "Số điện thoại không quá 20 ký tự"],
     },
     email: {
       type: String,
       match: [
         /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-        "Vui lòng nhập đúng định dạng email",
+        "Email không hợp lệ",
       ],
     },
     address: {
@@ -40,7 +41,6 @@ const BootcampSchema = new mongoose.Schema(
       required: [true, "Vui lòng nhập địa chỉ"],
     },
     location: {
-      // GeoJSON Point
       type: {
         type: String,
         enum: ["Point"],
@@ -59,7 +59,6 @@ const BootcampSchema = new mongoose.Schema(
       country: String,
     },
     careers: {
-      // Array of strings
       type: [String],
       required: true,
       enum: [
@@ -76,42 +75,71 @@ const BootcampSchema = new mongoose.Schema(
       type: String,
       default: "no-photo.jpg",
     },
-    housing: {
-      type: Boolean,
-      default: false,
-    },
-    jobAssistance: {
-      type: Boolean,
-      default: false,
-    },
-    jobGuarantee: {
-      type: Boolean,
-      default: false,
-    },
-    acceptGi: {
-      type: Boolean,
-      default: false,
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
-    },
+    housing: { type: Boolean, default: false },
+    jobAssistance: { type: Boolean, default: false },
+    jobGuarantee: { type: Boolean, default: false },
+    acceptGi: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
-// ! sử dụng Hook để tạo slugify
+
+// Tạo slug từ name
 BootcampSchema.pre("save", function (next) {
-  this.slug = slugify(this.name, {
-    lower: true,
-    locale: "vi",
-    strict: true,
-    trim: true,
-  });
+  if (this.isModified("name")) {
+    this.slug = slugify(this.name, {
+      lower: true,
+      locale: "vi",
+      strict: true,
+      trim: true,
+    });
+  }
   next();
 });
 
-const Bootcamp = mongoose.model("Bootcamp", BootcampSchema);
+// Geocoding: chuyển address → location (GeoJSON)
+BootcampSchema.pre("save", async function (next) {
+  // ! kiểm tra trường address . nếu không có vẫn cho qua
+  if (!this.isModified("address")) return next();
 
-module.exports = Bootcamp;
+  try {
+    // Call OpenCage Geocoding API
+    const geoData = await geoOpenCage(this.address);
+    // ! kiểm tra điều kiện
+    if (!geoData || !geoData.geometry) {
+      console.log("Geocoding thất bại cho địa chỉ:", this.address);
+      return next(); // vẫn cho save, không bắt lỗi
+    }
+    // ! destructuring object
+    const { lat, lng } = geoData.geometry;
+    const { components, formatted, annotations } = geoData;
+    //  ! gắn dữ liệu
+    this.location = {
+      type: "Point",
+      coordinates: [lng, lat], // MongoDB: [longitude, latitude]
+      formattedAddress: formatted || this.address,
+      street: components.city || components.street || "Không có dữ liệu ",
+      city:
+        components.city ||
+        components.town ||
+        components.village ||
+        "Không xác định",
+      state: components.country || components.province || "Không có dữ liệu",
+      zipcode: components.country_code || "Không có dữ liệu",
+      country: components.country || "Việt Nam",
+    };
+
+    console.log("GEOCODED SUCCESS:", this.address);
+    console.log(`→ [${lng}, ${lat}] ${this.location.formattedAddress}`);
+
+    // Không cần lưu address nữa nếu muốn (tùy mày)
+    // this.address = undefined; // nếu muốn ẩn address gốc
+
+    next();
+  } catch (err) {
+    console.error("Lỗi geocoding:", err.message);
+    next(); // vẫn cho save dù lỗi
+  }
+});
+
+module.exports = mongoose.model("Bootcamp", BootcampSchema);
