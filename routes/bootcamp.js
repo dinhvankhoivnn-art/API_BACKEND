@@ -6,9 +6,12 @@ const {
   deleteBootcampById,
   getBootcampsInRadius,
   filterBootcampQuery,
+  getAllBootcampsForSelects,
 } = require("../controllers/bootcamp");
 
 const router = require("express").Router();
+// ! full
+router.route("/full").get(getAllBootcampsForSelects);
 // ! tìm kiếm
 router.route("/search").get(filterBootcampQuery);
 // ! radius
