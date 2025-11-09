@@ -7,6 +7,8 @@ const bootcamp = require("./routes/bootcamp");
 const { connectDB } = require("./db/connectDB");
 
 require("express-async-errors");
+const course = require("./routes/course");
+
 const app = express();
 // todo: khởi động DB
 connectDB();
@@ -24,6 +26,7 @@ app.get("/", (req, res) => {
 });
 // ! routers
 app.use("/api/v1/bootcamps", bootcamp);
+app.use("/api/v1/courses", course);
 app.use(notFound);
 app.use(errorHandler);
 const server = app.listen(port, () =>
