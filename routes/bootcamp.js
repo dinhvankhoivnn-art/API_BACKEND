@@ -11,6 +11,9 @@ const {
 } = require("../controllers/bootcamp");
 
 const router = require("express").Router();
+// ! lấy ra courseRouter
+const courseRouter = require("./course");
+router.use("/:bootcampID/courses", courseRouter);
 // !tìm kiếm và pagiantion
 router.route("/pagination").get(getAllBootcampHasPagination);
 // ! full
