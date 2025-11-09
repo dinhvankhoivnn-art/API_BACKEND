@@ -1,7 +1,7 @@
 /**
  * @route GET /api/v1/bootcamps/::bootcampID/courses
  * @access Public
- * @description Get all bootcamps
+ * @description Get all courses
  */
 
 const expressAsyncHandler = require("express-async-handler");
