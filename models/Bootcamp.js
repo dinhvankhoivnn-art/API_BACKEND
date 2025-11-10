@@ -97,7 +97,7 @@ const BootcampSchema = new mongoose.Schema(
 //   justOne: false, //! trả về tất cả courses
 // });
 
-// ! tạo field ảo courses trên Bootcamp
+// ! tạo field ảo courses trên Bootcamp [CHÚ Ý]
 
 BootcampSchema.virtual("courses", {
   ref: "Course",
