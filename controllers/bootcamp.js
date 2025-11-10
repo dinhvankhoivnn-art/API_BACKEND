@@ -11,7 +11,13 @@ const { geoOpenCage } = require("../utils/geoOpenCage");
  * @description Get all bootcamps
  */
 const getAllBootcamps = expressAsyncHandler(async (req, res) => {
-  const data = await Bootcamp.find().sort(process.env.MONGO_SORT);
+  const data = await Bootcamp.find()
+    .sort(process.env.MONGO_SORT)
+    .populate({
+      path: "courses",
+      select: "title description weeks tuition",
+    })
+    .select();
   // ! kiểm tra điều kiện
   if (data.length === 0) {
     throw createHttpError.BadRequest(`Không có dữ liệu Bootcamps nào`);
