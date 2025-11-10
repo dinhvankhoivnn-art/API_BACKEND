@@ -81,9 +81,20 @@ const BootcampSchema = new mongoose.Schema(
     acceptGi: { type: Boolean, default: false },
     createdAt: { type: Date, default: Date.now },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
-
+// ! reverse populate with virtuals
+BootcampSchema.virtual("courses", {
+  //! sử dụng field ảo => courses
+  ref: "Course", // ! tham chiếu model Course
+  localField: "_id", // ! field của Bootcamp
+  foreignField: "bootcamp", // ! field bootcamp của model Course
+  justOne: false, //! trả về tất cả courses
+});
 // Tạo slug từ name
 BootcampSchema.pre("save", function (next) {
   if (this.isModified("name")) {
