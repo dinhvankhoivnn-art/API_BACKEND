@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const slugify = require("slugify");
+const mongooseAutopopulate = require("mongoose-autopopulate");
 const { geoOpenCage } = require("../utils/geoOpenCage"); // tên file đúng là geoOpenAge hay geoOpenCage? Check lại nha
 
 const BootcampSchema = new mongoose.Schema(
@@ -87,14 +88,27 @@ const BootcampSchema = new mongoose.Schema(
     toObject: { virtuals: true },
   }
 );
-// ! reverse populate with virtuals
+// // ! reverse populate with virtuals
+// BootcampSchema.virtual("courses", {
+//   //! sử dụng field ảo => courses
+//   ref: "Course", // ! tham chiếu model Course
+//   localField: "_id", // ! field của Bootcamp
+//   foreignField: "bootcamp", // ! field bootcamp của model Course
+//   justOne: false, //! trả về tất cả courses
+// });
+
+// ! tạo field ảo courses trên Bootcamp
+
 BootcampSchema.virtual("courses", {
-  //! sử dụng field ảo => courses
-  ref: "Course", // ! tham chiếu model Course
-  localField: "_id", // ! field của Bootcamp
-  foreignField: "bootcamp", // ! field bootcamp của model Course
-  justOne: false, //! trả về tất cả courses
-});
+  ref: "Course",
+  localField: "_id",
+  foreignField: "bootcamp",
+  justOne: false,
+}).options.autopopulate = {
+  select: "title", // CHỈ LẤY 3 FIELD
+  sort: { createdAt: -1 },
+};
+BootcampSchema.plugin(mongooseAutopopulate);
 // Tạo slug từ name
 BootcampSchema.pre("save", function (next) {
   if (this.isModified("name")) {
