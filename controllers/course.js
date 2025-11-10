@@ -15,7 +15,11 @@ const getAllCourses = expressAsyncHandler(async (req, res) => {
     query = Course.find({ bootcamp: req.params.bootcampID });
   } else {
     // ! trả về tất cả courses
-    query = Course.find({});
+    query = Course.find({}).populate({
+      // ! lấy ra dữ liệu của bootcamp thông qua field bootcamp [Courses] lấy ra name và description
+      path: "bootcamp",
+      select: "name description",
+    });
   }
   const courses = await query;
   res.status(StatusCodes.OK).json({
