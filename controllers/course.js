@@ -24,7 +24,11 @@ const getAllCourses = expressAsyncHandler(async (req, res) => {
     data: courses,
   });
 });
-
+/**
+ * @route GET /api/v1/courses/:id
+ * @access Public
+ * @description Get course by id
+ */
 const getCourseById = expressAsyncHandler(async (req, res) => {
   const { id } = req.params;
   try {
@@ -45,4 +49,5 @@ const getCourseById = expressAsyncHandler(async (req, res) => {
     );
   }
 });
+
 module.exports = { getAllCourses, getCourseById };
