@@ -77,5 +77,60 @@ const createNewCourse = expressAsyncHandler(async (req, res) => {
     throw createHttpError.BadRequest(`Lỗi tạo mới Course : ${error.message}`);
   }
 });
+/**
+ * @route PUT /api/v1/courses/:id
+ * @access Public
+ * @description Update course by id
+ */
+const updateCourseById = expressAsyncHandler(async (req, res) => {
+  try {
+    const { id } = req.params;
+    const data = await Course.findByIdAndUpdate(id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!data) {
+      throw createHttpError.NotFound(
+        `Không tìm thấy dữ liệu Course theo ID : [${id}]`
+      );
+    } else {
+      res.status(StatusCodes.OK).json({
+        success: true,
+        message: `Cap nhat Course thanh cong !`,
+        data: data,
+      });
+    }
+  } catch (error) {
+    throw createHttpError.BadRequest(
+      `Lỗi cập nhật Coure theo ID : [${id}]` + error.message
+    );
+  }
+});
 
-module.exports = { getAllCourses, getCourseById, createNewCourse };
+/**
+ * @route DELETE /api/v1/courses/:id
+ * @access Public
+ * @description Delete course by id
+ */
+
+const deleteCourseById = expressAsyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const data = await Course.findByIdAndDelete(id);
+  // ! kiểm tra điều kiện
+  if (!data) {
+    throw createHttpError.NotFound(
+      `Không tìm thấy dữ liệu Course theo ID : [${id}]`
+    );
+  }
+  res.status(StatusCodes.OK).json({
+    success: true,
+    message: `Xoa Course thanh cong !`,
+  });
+});
+module.exports = {
+  getAllCourses,
+  getCourseById,
+  createNewCourse,
+  updateCourseById,
+  deleteCourseById,
+};
