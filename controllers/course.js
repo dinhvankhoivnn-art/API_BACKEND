@@ -1,12 +1,12 @@
+const expressAsyncHandler = require("express-async-handler");
+const Course = require("../models/Course");
+const { StatusCodes } = require("http-status-codes");
+const createHttpError = require("http-errors");
 /**
  * @route GET /api/v1/bootcamps/::bootcampID/courses
  * @access Public
  * @description Get all courses
  */
-
-const expressAsyncHandler = require("express-async-handler");
-const Course = require("../models/Course");
-const { StatusCodes } = require("http-status-codes");
 
 const getAllCourses = expressAsyncHandler(async (req, res) => {
   let query;
@@ -24,4 +24,25 @@ const getAllCourses = expressAsyncHandler(async (req, res) => {
     data: courses,
   });
 });
-module.exports = { getAllCourses };
+
+const getCourseById = expressAsyncHandler(async (req, res) => {
+  const { id } = req.params;
+  try {
+    const data = await Course.findById(id);
+    if (!data) {
+      throw createHttpError.NotFound(
+        `Không tìm thấy dữ liệu Course theo ID [${id}]`
+      );
+    } else {
+      res.status(StatusCodes.OK).json({
+        success: true,
+        data: data,
+      });
+    }
+  } catch (error) {
+    throw createHttpError.BadRequest(
+      `Lỗi lấy dữ liệu Course theo ID [${id}] : ${error.message}`
+    );
+  }
+});
+module.exports = { getAllCourses, getCourseById };
