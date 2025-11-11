@@ -97,6 +97,19 @@ const BootcampSchema = new mongoose.Schema(
 //   justOne: false, //! trả về tất cả courses
 // });
 
+// ! xoá toàn bộ Course
+BootcampSchema.pre(
+  "deleteOne",
+  {
+    document: true,
+    query: false,
+  },
+  async function (next) {
+    console.log(`Bootcamp ${this._id} is being removed`);
+    await mongoose.model("Course").deleteMany({ bootcamp: this._id });
+    next();
+  }
+);
 // ! tạo field ảo courses trên Bootcamp [CHÚ Ý]
 
 BootcampSchema.virtual("courses", {
