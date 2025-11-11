@@ -2,6 +2,8 @@ const expressAsyncHandler = require("express-async-handler");
 const Course = require("../models/Course");
 const { StatusCodes } = require("http-status-codes");
 const createHttpError = require("http-errors");
+const Bootcamp = require("../models/Bootcamp");
+
 /**
  * @route GET /api/v1/bootcamps/::bootcampID/courses
  * @access Public
@@ -49,5 +51,31 @@ const getCourseById = expressAsyncHandler(async (req, res) => {
     );
   }
 });
+/**
+ * @route POST /api/v1/bootcamps/:bootcampID/courses
+ * @access Public
+ * @description Create new course
+ */
+const createNewCourse = expressAsyncHandler(async (req, res) => {
+  try {
+    const { bootcampID } = req.params;
+    // ! check bootcampID
+    const bootcamp = await Bootcamp.findById(bootcampID);
+    if (!bootcamp) {
+      throw createHttpError.NotFound(
+        `Không tìm thấy dữ liệu Bootcamp theo ID [${bootcampID}]`
+      );
+    } else {
+      const data = await Course.create(req.body);
+      res.status(StatusCodes.CREATED).json({
+        success: true,
+        message: `Tạo mới dữ liệu Course thành công !`,
+        data: data,
+      });
+    }
+  } catch (error) {
+    throw createHttpError.BadRequest(`Lỗi tạo mới Course : ${error.message}`);
+  }
+});
 
-module.exports = { getAllCourses, getCourseById };
+module.exports = { getAllCourses, getCourseById, createNewCourse };
