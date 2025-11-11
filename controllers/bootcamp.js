@@ -96,17 +96,17 @@ const updateBootcampById = expressAsyncHandler(async (req, res) => {
  * @description Delete bootcamp by id
  */
 const deleteBootcampById = expressAsyncHandler(async (req, res) => {
-  const { id } = req.params;
-  const data = await Bootcamp.findById(id);
-  // ! kiểm tra điều kiện
-  if (!data) {
-    throw createHttpError.NotFound(`Không tìm thấy dữ liệu với id là ${id}`);
+  const bootcamp = await Bootcamp.findById(req.params.id);
+  if (!bootcamp) {
+    throw createHttpError.NotFound(
+      `Không tìm thấy dữ liệu với id là ${req.params.id}`
+    );
   }
-  await Bootcamp.findByIdAndDelete(id);
-  await Course.deleteMany({ bootcamp: id });
+  await bootcamp.deleteOne();
   res.status(StatusCodes.OK).json({
     success: true,
-    message: `Xoa dữ liệu theo id : [${id}] !`,
+    message: `Xóa dữ liệu thành công theo ID : [${req.params.id}] !`,
+    data: {},
   });
 });
 
