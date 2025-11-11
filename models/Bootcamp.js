@@ -105,7 +105,7 @@ BootcampSchema.virtual("courses", {
   foreignField: "bootcamp",
   justOne: false,
 }).options.autopopulate = {
-  select: "title", // CHỈ LẤY 3 FIELD
+  select: "title description weeks tuition", // CHỈ LẤY 3 FIELD
   sort: { createdAt: -1 },
 };
 BootcampSchema.plugin(mongooseAutopopulate);
