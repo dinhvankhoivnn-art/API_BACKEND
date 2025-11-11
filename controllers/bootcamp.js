@@ -4,6 +4,7 @@ const Bootcamp = require("../models/Bootcamp");
 const createHttpError = require("http-errors");
 const { StatusCodes } = require("http-status-codes");
 const { geoOpenCage } = require("../utils/geoOpenCage");
+const Course = require("../models/Course");
 
 /**
  * @route GET /api/v1/bootcamps
@@ -96,11 +97,13 @@ const updateBootcampById = expressAsyncHandler(async (req, res) => {
  */
 const deleteBootcampById = expressAsyncHandler(async (req, res) => {
   const { id } = req.params;
-  const data = await Bootcamp.findByIdAndDelete(id);
+  const data = await Bootcamp.findById(id);
   // ! kiểm tra điều kiện
   if (!data) {
     throw createHttpError.NotFound(`Không tìm thấy dữ liệu với id là ${id}`);
   }
+  await Bootcamp.findByIdAndDelete(id);
+  await Course.deleteMany({ bootcamp: id });
   res.status(StatusCodes.OK).json({
     success: true,
     message: `Xoa dữ liệu theo id : [${id}] !`,
